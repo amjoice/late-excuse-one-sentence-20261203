@@ -1,31 +1,44 @@
 #!/usr/bin/env python3
-"""Funniest Late Excuse - one sentence, judged.
+"""Late-excuse entry — a single judged sentence.
 
-A single sentence: the funniest excuse for walking into a meeting late.
-A robot vacuum unionizes overnight, barricades the hallway with the good
-chairs, and holds the narrator's shoes hostage until its demands are
-signed. Pure stdlib, deterministic, no network, no secrets; writes one
-sentence of 150 characters to /output/entry.txt.
+The joke: a household robot vacuum forms a union overnight, blocks
+the hallway with the good chairs, and will not release the narrator's
+shoes until its list of demands gets signed. One sentence only,
+150 characters, standard library only, fully deterministic, and no
+network access. The result is written to /output/entry.txt.
 """
 import os
 
-# The excuse, assembled from its halves so the wording stays in one place.
-_OPENING = "Sorry I'm late"
-_DASH = "\u2014"
-_CAUSE = "my Roomba unionized overnight, barricaded the hallway with the good chairs,"
-_PAYOFF = "and is holding my shoes hostage until I sign its demands."
+# Wording kept as an ordered tuple of fragments so the final
+# sentence can be rebuilt by a single pass below.
+_FRAGMENTS = (
+    "Sorry I'm late",
+    "\u2014",
+    "my Roomba unionized overnight, barricaded the hallway with the good chairs,",
+    "and is holding my shoes hostage until I sign its demands.",
+)
 
 
 def build_excuse():
-    """Return the full one-sentence excuse, exactly 150 characters."""
-    return " ".join((_OPENING, _DASH, _CAUSE, _PAYOFF))
+    """Assemble the excuse from its fragments.
+
+    Joining the fragments with single spaces reproduces the
+    150-character sentence exactly, punctuation included.
+    """
+    sentence = ""
+    for index, fragment in enumerate(_FRAGMENTS):
+        if index:
+            sentence += " "
+        sentence += fragment
+    return sentence
 
 
 def main():
-    excuse = build_excuse()
+    # Write the single sentence to the judged output path.
+    text = build_excuse()
     os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as out:
-        out.write(excuse)
+    with open("/output/entry.txt", "w", encoding="utf-8") as handle:
+        handle.write(text)
 
 
 if __name__ == "__main__":
